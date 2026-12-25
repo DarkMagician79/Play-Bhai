@@ -1,0 +1,8 @@
+node_modules/
+dist-preview/
+test-results/
+# Local only: previous design, and duplicates of src/assets/images
+/backups/
+/1.png
+/2.png
+/3.png

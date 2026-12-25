@@ -1,0 +1,28 @@
+{
+  "name": "yono-bhai-play",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static site generator for yonobhaiplay.com",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node src/build.mjs && node scripts/validate.mjs dist",
+    "build:preview": "node src/build.mjs --preview && node scripts/validate.mjs dist-preview",
+    "dev": "node scripts/dev.mjs",
+    "preview": "node scripts/serve.mjs dist 4173",
+    "share": "node scripts/share-images.mjs",
+    "logos": "node import-logos.mjs \"WEBP YONO LOGO\"",
+    "validate": "node scripts/validate.mjs dist",
+    "test": "node scripts/test-browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/saira-condensed": "^5.3.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}
