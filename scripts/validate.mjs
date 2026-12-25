@@ -71,7 +71,7 @@ for (const r of routes) {
   levels.forEach((l, i) => ok(i === 0 || l - levels[i - 1] <= 1, `${r}: heading level skips at heading ${i + 1}`))
   const idList = [...h.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])
   ok(new Set(idList).size === idList.length, `${r}: duplicate id`)
-  ok(!/\sstyle="|<style|<script(?! defer src="\/| type="application\/ld\+json")/.test(h), `${r}: inline style or script would break the CSP`)
+  ok(!/\sstyle="|<style|<script(?! defer src="\/| async src="https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-[A-Z0-9]+"| type="application\/ld\+json")/.test(h), `${r}: inline style or script would break the CSP`)
 
   /* 4. Structured data. */
   const raw = one(h, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)

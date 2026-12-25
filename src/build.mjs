@@ -74,6 +74,10 @@ const versioned = async (file, name) => {
 const css = await versioned('style.css', 'style.css')
 const js = await versioned('main.js', 'main.js')
 
+// Google Tag Manager is left out of preview builds so test visits are not counted.
+const gtm = !preview && site.gtmId
+if (gtm && !/^GTM-[A-Z0-9]+$/.test(gtm)) throw new Error('site.json: gtmId should look like GTM-XXXXXXX')
+
 /* ---------- routes ---------- */
 const home = { key: 'home', path: '/', title: `${site.name} | Game Guides & Platform Downloads`, description: `Browse ${N} gaming platforms on ${site.name}. Try a practice move, learn how a game works and review the provider’s link before downloading.`, shareAlt: 'A cricket bat and ball above the Yono Bhai Play wordmark.' }
 const hub = { key: 'guides', path: '/how-to-play/', name: 'How to play', title: `How to Play | Six Game Guides from ${site.name}`, description: 'Choose a guide to rummy, slots, spin games, bingo, arcade games or multi-game platforms. Learn what ends a round and try an example.', shareAlt: 'Six cricket balls, each with a game symbol, around the Yono Bhai logo.' }
@@ -135,7 +139,8 @@ function layout (r, { main, schema, article = false, dialogs = '' }) {
 <link rel="preload" href="/assets/fonts/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/body.woff2" as="font" type="font/woff2" crossorigin>${social}
 <link rel="stylesheet" href="${css}">
-<script defer src="${js}"></script>
+<script defer src="${js}"></script>${gtm ? `
+<script async src="https://www.googletagmanager.com/gtm.js?id=${gtm}"></script>` : ''}
 ${schema || ''}
 </head>
 <body class="p-${r.key}">
@@ -372,7 +377,8 @@ ${site.publisher ? `<p>${site.publisher.name === site.name ? `${esc(site.name)} 
 <p>The guides and practice rounds are separate from these links. Nothing you do in a practice round opens a provider’s site or earns us money.</p></section>
 <section id="privacy"><h2>What does this site store?</h2>
 <p>Your saved platforms are kept in this browser’s local storage under <code>ybp:saved</code>, and the practice rounds you have finished under <code>ybp:rounds</code>. Whether you skipped the practice round and where you were in the list are kept for the current session only.</p>
-<p>There are no accounts, analytics scripts or advertising cookies. Searches run on your device and are never sent to a third party. The web host may keep standard access logs, which can include your IP address and the page you asked for.</p>
+${site.gtmId ? `<p>We use Google Analytics, loaded through Google Tag Manager, to see how the site is used. It sets cookies and sends Google details such as the pages you open, the links you follow, your browser and device type, and your approximate location. Words you type in the platform search become part of the page address, so Google can receive those too. Google explains <a href="https://policies.google.com/technologies/partner-sites">how it uses this information</a> and offers a <a href="https://tools.google.com/dlpage/gaoptout">browser add-on to opt out</a>. Blocking cookies does not stop any part of this site from working.</p>` : '<p>There are no analytics scripts or advertising cookies. Searches run on your device and are never sent to a third party.</p>'}
+<p>There are no accounts. The web host may keep standard access logs, which can include your IP address and the page you asked for.</p>
 <p>To remove everything, clear this site’s data in your browser settings.</p></section>
 <section id="corrections"><h2>How do I report a mistake?</h2>
 ${site.contactEmail ? `<p>Email <a href="mailto:${esc(site.contactEmail)}">${esc(site.contactEmail)}</a> with the page address and what looks wrong. We check the claim against its source and change the page if it is wrong.</p>` : '<p>A contact address has not been added to this page yet. Until then, treat the provider’s own terms as the final word on its platform.</p>'}
@@ -402,6 +408,8 @@ for (const [r, html] of pages) {
 const nf = { key: '404', path: '/404.html', title: `Page not found | ${site.name}`, description: 'This page does not exist.', noindex: true }
 await fs.writeFile(path.join(out, '404.html'), layout(nf, { main: `<div class="wrap page lost">${ball('six')}<h1>That one’s gone over the boundary.</h1><p class="lede">The page you asked for does not exist. It may have moved, or the address may have a typing mistake.</p><p class="row"><a class="btn gold" href="/#platforms">Browse platforms</a><a class="btn line" href="/how-to-play/">Learn a game</a></p></div>` }))
 await fs.writeFile(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([r]) => `  <url><loc>${url(r.path)}</loc><lastmod>${site.contentUpdated}</lastmod></url>`).join('\n')}\n</urlset>\n`)
+// IndexNow checks that this file is on the site before it accepts addresses.
+if (!preview && site.indexNowKey) await fs.writeFile(path.join(out, `${site.indexNowKey}.txt`), site.indexNowKey)
 await fs.writeFile(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${url('/sitemap.xml')}\n`)
 console.log(`Built ${pages.length} pages + 404 into ${path.basename(out)}: ${N} listings, ${N - held.length} with live links, ${held.length} guide-only.`)
 if (!site.publisher) console.log('Reminder: publisher is not set in src/data/site.json.')

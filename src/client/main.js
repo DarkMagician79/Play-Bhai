@@ -1,4 +1,11 @@
-/* Yono Bhai Play. No dependencies, no network requests. */
+/* Yono Bhai Play. No dependencies. */
+// Google tag. It lives here because the security policy blocks inline scripts.
+window.dataLayer = window.dataLayer || []
+function gtag () { window.dataLayer.push(arguments) }
+gtag('js', new Date())
+// Tag Manager starts its "All Pages" and "Initialization" triggers on this event.
+window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+
 (() => {
   'use strict'
   const d = document
@@ -6,7 +13,7 @@
   const $$ = (s, r = d) => [...r.querySelectorAll(s)]
   const STEP = 12
 
-  // Measurement hook. Nothing leaves the page: an approved analytics script can listen for "ybp:track".
+  // Measurement hook. These events stay on the page unless a script listens for "ybp:track".
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
   const track = (event, data = {}) => d.dispatchEvent(new CustomEvent('ybp:track', { detail: { event, ...data } }))
 

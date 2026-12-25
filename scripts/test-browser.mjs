@@ -118,7 +118,7 @@ test('blocked clipboard offers the link', {}, async p => {
   eq(await p.inputValue('[data-copied] input'), await p.locator('[data-go]').getAttribute('href'), 'fallback')
 })
 test('continue is the only step that leaves', {}, async (p, c) => {
-  const out = []; await c.route(u => !u.href.startsWith(base), r => { out.push(r.request().url()); return r.abort() })
+  const out = []; await c.route(u => !u.href.startsWith(base) && !u.href.startsWith('https://www.googletagmanager.com/gtm.js'), r => { out.push(r.request().url()); return r.abort() })
   await p.goto(base + '/'); await p.locator('.dl-open').first().click(); eq(out, [], 'before continue')
   const href = await p.locator('[data-go]').getAttribute('href')
   await Promise.all([c.waitForEvent('page'), p.click('[data-go]')]); await p.waitForTimeout(300); eq(out[0], href, 'requested address')
@@ -178,6 +178,17 @@ test('motion fallback without scroll timelines', {}, async p => {
   eq(await t(), 1000, 'end')
 })
 
+test('Google tag loads on every page and gets its start event', {}, async p => {
+  await p.route('https://www.googletagmanager.com/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.gtmLoaded = true' }))
+  for (const path of pages) {
+    await p.goto(base + path); await p.waitForFunction(() => window.gtmLoaded)
+    eq(await p.evaluate(() => [dataLayer[0][0], dataLayer.filter(x => x.event === 'gtm.js').length]), ['js', 1], path)
+  }
+})
+test('IndexNow key file', {}, async p => {
+  const { indexNowKey: k } = JSON.parse(fs.readFileSync(new URL('../src/data/site.json', import.meta.url), 'utf8'))
+  const r = await p.request.get(`${base}/${k}.txt`); eq([r.status(), await r.text()], [200, k], 'key')
+})
 test('reduced motion', { reducedMotion: 'reduce' }, async p => {
   await p.goto(base + '/'); await p.locator('[data-practice=rummy] .step.on [data-ok]').click()
   eq(await p.evaluate(() => document.getAnimations().length), 0, 'animation')
@@ -213,7 +224,10 @@ const only = process.argv[2]
 const run = tests.filter(t => !only || t.name.includes(only))
 let failed = 0
 const work = async t => {
-  const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...t.opt }); const p = await c.newPage(); p.setDefaultTimeout(8000)
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...t.opt }); 
+  // Test visits must never reach the real analytics account.
+  await c.route(/googletagmanager|google-analytics|analytics\.google/, r => r.abort())
+  const p = await c.newPage(); p.setDefaultTimeout(8000)
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/404|ERR_FAILED/.test(m.text())) errs.push(m.text()) })
   try { const note = await t.fn(p, c); if (errs.length) throw new Error('console: ' + errs.join(' | ')); console.log(`pass  ${t.name}${note ? ': ' + note : ''}`) } catch (e) { failed++; console.log(`FAIL  ${t.name}: ${e.message.split('\n')[0]}`) } finally { await c.close() }
 }

@@ -71,13 +71,23 @@ To update the site, rebuild and replace the files.
 
 ## Analytics
 
-None is installed. The page sends its events (`directory_view`, `filter_select`, `guide_open`, `practice_answer`, `practice_complete`, `download_preview`, `referral_click`) to a local `ybp:track` browser event and nothing leaves the page. An approved script can listen for it:
+Google Tag Manager (`gtmId` in `src/data/site.json`) loads on every page. Remove the value and rebuild to switch it off; the Privacy section on the About page changes with it. The Content-Security-Policy in `deploy/nginx.conf.example` allows Tag Manager and Google Analytics only. Another tag, or a Custom HTML tag, needs its own entry there.
+
+The page also raises its own events (`directory_view`, `filter_select`, `guide_open`, `practice_answer`, `practice_complete`, `download_preview`, `referral_click`) as a local `ybp:track` browser event. They are not sent to Google unless you connect them:
 
 ```js
 document.addEventListener('ybp:track', e => { /* e.detail.event, … */ })
 ```
 
-If you add one, update the Privacy section on the About page and the Content-Security-Policy.
+## IndexNow
+
+The build writes the key file (`indexNowKey` in `src/data/site.json`) to the site root. After each upload, tell Bing and the other IndexNow search engines:
+
+```
+npm run indexnow
+```
+
+It first checks that the site and the key file are live, then sends every address in the sitemap. `npm run indexnow -- --check` checks without sending.
 
 ## Folders
 
