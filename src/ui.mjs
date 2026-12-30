@@ -16,7 +16,7 @@ export const sprite = `<svg class="sprite" aria-hidden="true" focusable="false">
 export const mark = (cls = '') => `<img class="mark ${cls}" src="/assets/logo.svg" width="44" height="44" alt="">`
 
 // Each game type has one glyph, used on listings, the guide index and the home page.
-const glyphs = { rummy: 'heart', slots: 'star', spin: 'wheel', arcade: 'ring', bingo: 'ball', mixed: 'pad' }
+const glyphs = { rummy: 'heart', slots: 'star', spin: 'wheel', arcade: 'ring', bingo: 'ball', mixed: 'pad', tambola: 'ball' }
 export const glyph = key => icon(glyphs[key], `g-${key}`)
 export const gameBall = key => `<span class="ball t-${key}" aria-hidden="true"><svg class="seam" viewBox="0 0 72 72"><path d="M14 9c9 16 9 38 0 54M58 9c-9 16-9 38 0 54" stroke-width="1.5"/><path d="M14 9c9 16 9 38 0 54M58 9c-9 16-9 38 0 54" stroke-width="7" stroke-dasharray="1.6 4.2"/></svg>${icon(glyphs[key])}</span>`
 
@@ -54,7 +54,14 @@ const gap = '<span class="pc gap"><span class="vh">Empty space</span></span>'
 const level = ({ score, clock = '', lives = 0 }) => `<div class="level"><dl><div><dt>Score</dt><dd>${score}</dd></div>${clock ? `<div><dt>Clock</dt><dd>${clock}</dd></div>` : ''}<div><dt>Target</dt><dd>200</dd></div></dl><progress max="200" value="${score}" aria-label="${score} of 200 points"></progress>${lives ? `<p class="lives" role="img" aria-label="${lives} lives left">${icon('heart').repeat(lives)}<span>${lives} lives left</span></p>` : `<p class="rings" aria-hidden="true">${Array.from({ length: 10 }, (_, n) => `<span${n < score / 20 ? ' class="got"' : ''}></span>`).join('')}</p>`}</div>`
 const sheet = (title, lines) => `<div class="rule-sheet"><strong>${title}</strong>${lines.map(l => `<span>${l}</span>`).join('')}</div>`
 
-// Six rounds of three moves. Later moves carry on from earlier ones. Answers are fixed; nothing is random or paid.
+// A tambola ticket: three rows of nine, 0 for a blank.
+export const sampleRows = [[6, 0, 21, 0, 43, 0, 64, 0, 82], [0, 12, 0, 35, 0, 51, 67, 74, 0], [8, 19, 0, 39, 0, 56, 0, 0, 90]]
+export const ticketArt = (rows, marked = [], cls = '') => {
+  const line = r => r.filter(Boolean).join(', ')
+  return `<div class="ticket ${cls}" role="img" aria-label="A tambola ticket. Top row: ${line(rows[0])}. Middle row: ${line(rows[1])}. Bottom row: ${line(rows[2])}.${marked.length ? ` Marked: ${marked.join(', ')}.` : ''}">${rows.flat().map(n => n ? `<span${marked.includes(n) ? ' class="hit"' : ''}>${n}</span>` : '<i></i>').join('')}</div>`
+}
+
+// Rounds of three moves. Later moves carry on from earlier ones. Answers are fixed; nothing is random or paid.
 export const rounds = {
   rummy: { cta: 'Read the rummy guide', moves: [
     { q: 'Which card finishes this run?',
@@ -151,6 +158,24 @@ export const rounds = {
         { t: '33', ok: true, say: 'That’s it. 3, 15, 44 and now 33 fill the four corners.' },
         { t: '18', say: '18 is on the edge of the card, but it is not a corner.' },
         { t: '7', say: 'That would help a row. This round only counts the corners.' }] }] },
+  tambola: { cta: 'Read the tambola guide', moves: [
+    { q: 'The caller says 64. Which row do you mark?',
+      board: ticketArt(sampleRows),
+      options: [
+        { t: 'Top', ok: true, say: 'Yes. 64 is in the seventh column, which holds the sixties, on the top row.' },
+        { t: 'Middle', say: 'The middle row has 67 in that column. Look one row up.' },
+        { t: 'Bottom', say: 'The bottom row is blank in the sixties column.' }] },
+    { q: 'You need four corners. Which number is missing?',
+      board: ticketArt(sampleRows, [6, 82, 90]),
+      options: [
+        { t: '21', say: '21 is inside the top row. It would help a line, but it is not a corner.' },
+        { t: '8', ok: true, say: 'That’s it. 6, 82, 8 and 90 are the four corners.' },
+        { t: '19', say: 'Close. 19 is next to the corner. The first number in the bottom row is 8.' }] },
+    { q: '21 finished your top line, but 8 has already been called. Is your claim in time?',
+      board: ticketArt(sampleRows, [6, 21, 43, 64, 82, 8]),
+      options: [
+        { t: 'Yes, always', say: 'Not always. Most hosts want the claim before the next number.' },
+        { t: 'Usually not', ok: true, say: 'Right. The line was won on 21, so the claim had to come before 8. Your host may be kinder.' }] }] },
   mixed: { cta: 'Read the platform guide', moves: [
     { q: 'This platform is new to you. What do you open first?',
       board: '<ul class="menu-demo" aria-label="Sample game menu"><li>Play now</li><li>Add money</li><li class="good">Rules</li><li class="good">Tutorial</li></ul>',
@@ -196,6 +221,7 @@ const ticketRows = [[4, 0, 23, 0, 41, 0, 62, 0, 85], [0, 17, 0, 36, 48, 0, 0, 73
 const ticket = `<div class="ticket" role="img" aria-label="A tambola ticket. Top row: 4, 23, 41, 62, 85. Middle row: 17, 36, 48, 73, 88. Bottom row: 9, 27, 55, 78, 90.">${ticketRows.flat().map(n => n ? `<span>${n}</span>` : '<i></i>').join('')}</div>`
 
 export const figures = {
+  '%SAMPLE%': ticketArt(sampleRows),
   '%TICKET%': ticket,
   '%TURN%': `<div class="hand small dealt lead">${[['5', 'heart'], ['6', 'heart'], ['7', 'heart'], ['9', 'club'], ['9', 'diamond'], ['9', 'spade'], ['K', 'spade']].map(c => playCard(...c)).join('')}</div>`,
   '%RUN%': hand([['5', 'heart'], ['6', 'heart'], ['7', 'heart']], 'small'),
@@ -205,3 +231,13 @@ export const figures = {
   '%ROW%': bingoGrid([[3, 7, 12, 15], [18, 21, 26, 29], [33, 38, 41, 44]], [3, 7, 12, 15], 'A twelve-space card with the whole top row marked.'),
   '%FULL%': bingoGrid([[3, 7, 12, 15], [18, 21, 26, 29], [33, 38, 41, 44]], [3, 7, 12, 15], 'The same card. Only four of its twelve spaces are marked.')
 }
+
+// The tambola number caller. The board is plain HTML; main.js draws the numbers.
+export const caller = names => `<section class="felt caller" data-caller aria-labelledby="caller-h">
+<div class="felt-head"><h2 id="caller-h">Number caller</h2><p class="left" data-left>90 numbers left</p></div>
+<div class="call" role="status" aria-live="polite"><p class="big" data-big>Ready</p><p class="nick" data-nick>Press Next number to start</p></div>
+<div class="call-btns"><button type="button" class="next" data-draw>Next number</button><button type="button" class="again" data-clear>Start again</button></div>
+<noscript><p>The number caller needs JavaScript. You can still print the number slips and draw them from a bag.</p></noscript>
+<p class="last" data-last hidden></p>
+<ol class="board90" aria-label="Numbers called">${names.map((t, i) => `<li data-say="${esc(t)}">${i + 1}</li>`).join('')}</ol>
+</section>`

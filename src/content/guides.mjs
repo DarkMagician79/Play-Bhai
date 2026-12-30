@@ -64,9 +64,9 @@ export const guides = [
     related: 'mixed'
   },
   {
-    key: 'bingo', name: 'Bingo', path: '/how-to-play/bingo/', h1: 'How to play bingo and tambola',
-    title: 'How to Play Bingo & Tambola | Rules | Yono Bhai Play',
-    description: 'Learn to read a tambola ticket and a bingo card, follow number calls and spot early five, lines, four corners and full house.',
+    key: 'bingo', name: 'Bingo', path: '/how-to-play/bingo/', h1: 'How to play bingo', updated: '2026-12-30',
+    title: 'How to Play Bingo | Card, Calls & Patterns | Yono Bhai Play',
+    description: 'Learn how a 75-number bingo card works, follow number calls and spot a winning row or full card. Includes a short comparison with 90-number tambola.',
     shareAlt: 'A bingo row with three marked spaces and an unmarked 15.',
     goal: 'Mark every space in the required pattern.',
     turn: 'Listen to the call and mark a match.',
@@ -112,6 +112,6 @@ const sources = {
 // What each guide is about, for structured data.
 const topics = {
   rummy: { name: 'Rummy', sameAs: 'https://en.wikipedia.org/wiki/Rummy' }, slots: { name: 'Slot machine', sameAs: 'https://en.wikipedia.org/wiki/Slot_machine' }, spin: { name: 'Spin wheel game' },
-  arcade: { name: 'Arcade game', sameAs: 'https://en.wikipedia.org/wiki/Arcade_game' }, bingo: { name: 'Bingo', alternateName: ['Tambola', 'Housie'], sameAs: 'https://en.wikipedia.org/wiki/Bingo_(British_version)' }, mixed: { name: 'Gaming platforms' }
+  arcade: { name: 'Arcade game', sameAs: 'https://en.wikipedia.org/wiki/Arcade_game' }, bingo: { name: 'Bingo', sameAs: 'https://en.wikipedia.org/wiki/Bingo_(British_version)' }, mixed: { name: 'Gaming platforms' }
 }
 for (const g of guides) Object.assign(g, { topic: topics[g.key], sections: sections[g.key], sources: sources[g.key] })

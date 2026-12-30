@@ -35,7 +35,7 @@ const logoFiles = await fs.readdir(dir + '/assets/logos')
 await Promise.all(logoFiles.map(async f => { const m = await sharp(`${dir}/assets/logos/${f}`).metadata(); ok(m.width === m.height && m.format === 'webp', `Bad logo ${f}`) }))
 
 /* 3. Pages. */
-const routes = ['/', '/how-to-play/', ...['rummy', 'slots', 'spin', 'arcade', 'bingo', 'mixed'].map(k => `/how-to-play/${k}/`), '/answers/', '/about/']
+const routes = ['/', '/how-to-play/', ...['rummy', 'slots', 'spin', 'arcade', 'bingo', 'mixed'].map(k => `/how-to-play/${k}/`), ...['tambola', 'tambola-tickets', 'tambola-numbers', 'tambola-games-for-kitty', 'tambola-themes'].map(k => `/how-to-play/${k}/`), '/answers/', '/about/']
 const html = {}
 for (const r of routes) html[r] = await fs.readFile(`${dir}${r}index.html`, 'utf8')
 html['/404.html'] = await fs.readFile(`${dir}/404.html`, 'utf8')
@@ -45,8 +45,8 @@ const ids = h => new Set([...h.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]))
 const seen = { title: new Set(), description: new Set() }
 const planRows = plan ? Object.fromEntries([...plan.matchAll(/^\| `(\/[^`]*)` \| (.+?) \| ([^|]+) \| `(\w+)` \|$/gm)].map(m => [m[1], { title: m[2].replace(/\\\|/g, '|'), description: m[3], key: m[4] }])) : {}
 if (plan) ok(Object.keys(planRows).length === 10, 'Could not read ten metadata rows from the plan')
-// Agreed after the plan was written: Indian readers search for tambola as well as bingo.
-if (planRows['/how-to-play/bingo/']) Object.assign(planRows['/how-to-play/bingo/'], { title: 'How to Play Bingo & Tambola | Rules | Yono Bhai Play', description: 'Learn to read a tambola ticket and a bingo card, follow number calls and spot early five, lines, four corners and full house.' })
+// Agreed after the plan was written: tambola has its own guides, so this page is about bingo.
+if (planRows['/how-to-play/bingo/']) Object.assign(planRows['/how-to-play/bingo/'], { title: 'How to Play Bingo | Card, Calls & Patterns | Yono Bhai Play', description: 'Learn how a 75-number bingo card works, follow number calls and spot a winning row or full card. Includes a short comparison with 90-number tambola.' })
 const referral = new Set(reg.map(p => p.referralUrl))
 
 for (const r of routes) {
@@ -123,6 +123,15 @@ for (const [r, h] of Object.entries(html)) {
 /* Text placeholders must all be filled, and every guide lists its sources. */
 for (const [r, h] of Object.entries(html)) ok(!/%[A-Z]+%|undefined|\[object/.test(h.replace(/<script[\s\S]*?<\/script>/g, '')), `${r}: unfilled placeholder`)
 
+/* Tambola guides: for home games, so they carry no platform listing or download link of their own. */
+const main = h => h.slice(h.indexOf('<main'), h.indexOf('</main>'))
+for (const r of routes.filter(r => r.includes('/tambola'))) {
+  ok(!/href="\/(#|\?category)|rel="sponsored/.test(main(html[r])), `${r}: links to a listing`)
+  ok(html[r].includes('"datePublished"') && html[r].includes('id="sources"'), `${r}: date or sources missing`)
+}
+const pdf = await fs.readFile(dir + '/assets/downloads/printable-tambola-tickets.pdf').catch(() => null)
+ok(pdf?.subarray(0, 5).toString() === '%PDF-', 'Ticket PDF is missing')
+
 /* 6. Cards and referral links on the home page. */
 const cards = html['/'].split('<li class="card"').slice(1)
 ok(cards.length === 61, `Home has ${cards.length} cards`)
@@ -138,7 +147,7 @@ for (const c of cards) {
 
 /* 7. Sitemap and robots. */
 const locs = [...(await fs.readFile(dir + '/sitemap.xml', 'utf8')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
-ok(JSON.stringify([...locs].sort()) === JSON.stringify(routes.map(r => site.origin + r).sort()), 'Sitemap does not list exactly the ten pages')
+ok(JSON.stringify([...locs].sort()) === JSON.stringify(routes.map(r => site.origin + r).sort()), 'Sitemap does not list exactly the expected pages')
 ok((await fs.readFile(dir + '/robots.txt', 'utf8')).includes(`Sitemap: ${site.origin}/sitemap.xml`), 'robots.txt')
 
 if (errors.length) { console.error(`\n${errors.length} problem(s) in ${target}:\n- ` + errors.join('\n- ')); process.exit(1) }

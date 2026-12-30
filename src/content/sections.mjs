@@ -1,8 +1,8 @@
 // Long-form sections for the six guides. Each fact is tied to a page listed in the guide's sources.
 const row = r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`
-const table = (caption, head, rows, foot) => `<div class="scroll"><table class="data"><caption>${caption}</caption><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => row(r)).join('')}</tbody>${foot ? `<tfoot>${row(foot)}</tfoot>` : ''}</table></div>`
+export const table = (caption, head, rows, foot) => `<div class="scroll"><table class="data"><caption>${caption}</caption><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => row(r)).join('')}</tbody>${foot ? `<tfoot>${row(foot)}</tfoot>` : ''}</table></div>`
 const terms = list => `<dl class="terms">${list.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`
-const steps = list => `<ol class="moves">${list.map(([t, d]) => `<li><strong>${t}</strong> ${d}</li>`).join('')}</ol>`
+export const steps = list => `<ol class="moves">${list.map(([t, d]) => `<li><strong>${t}</strong> ${d}</li>`).join('')}</ol>`
 
 export const sections = {
   rummy: [
@@ -163,7 +163,7 @@ export const sections = {
   ],
   bingo: [
     { id: 'which', h: 'Bingo, tambola and housie: what is the difference?', html: `
-<p>They are the same idea with different cards. Tambola and housie are the usual names in India for the 90-number game. The version with a square card and the letters B-I-N-G-O uses 75 numbers and is best known in North America.</p>` +
+<p>They are the same idea with different cards. Tambola and housie are the usual names in India for the 90-number game. The version with a square card and the letters B-I-N-G-O uses 75 numbers and is best known in North America. For full rules, a sample game and home hosting tips, read <a href="/how-to-play/tambola/">how to play tambola</a>.</p>` +
       table('The two main versions', ['', 'Tambola or housie', '75-number bingo'], [['Numbers called', '1 to 90', '1 to 75'], ['Your card', 'A ticket with 3 rows and 9 columns', 'A square with 5 rows and 5 columns'], ['Numbers on it', '15, five in each row', '24, plus a free centre'], ['Usual prizes', 'Early five, lines, corners, full house', 'A line in any direction, or a set shape']]) },
     { id: 'ticket', h: 'How to read a tambola ticket', html: `
 %TICKET%

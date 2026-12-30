@@ -1,6 +1,6 @@
 # Yono Bhai Play
 
-Static website for `https://yonobhaiplay.com`: a two-column directory of 61 platforms and six gameplay guides. The build produces plain HTML, CSS, JavaScript and images. There is no database, PHP or server process.
+Static website for `https://yonobhaiplay.com`: a two-column directory of 61 platforms, six gameplay guides and five tambola guides for home games. The build produces plain HTML, CSS, JavaScript and images. There is no database, PHP or server process.
 
 ## Before you launch
 
@@ -22,7 +22,7 @@ Needs Node.js 20 or later.
 | `npm run build:preview` | Builds `dist-preview/` with all 61 links live and `noindex` on every page. For private review only |
 | `npm test` | Runs the browser tests on `dist/`. First time: `npx playwright install chromium --only-shell` |
 | `npm run logos` | Lists which file each logo came from, then rebuilds |
-| `npm run share` | Redraws the ten social share images |
+| `npm run share` | Redraws the social share images. Name keys to draw only those: `npm run share -- tambola` |
 
 ## Settings: `src/data/site.json`
 
@@ -32,7 +32,11 @@ Needs Node.js 20 or later.
 | `holdUnresolved` | `true` keeps listings marked `hold` guide-only. `false` publishes all 61 links |
 | `contactEmail` | Shown on the About page for corrections |
 | `publisher` | `{ "name": "…", "url": "…" }`. Adds the name to the About page and an Organization to the schema |
-| `contentUpdated` | Date shown on guides and used in the sitemap. Change it only when the content really changes |
+| `contentUpdated` | Date shown on guides and used in the sitemap. Change it only when the content really changes. A page with its own `updated` date uses that instead |
+
+## The tambola guides: `src/content/tambola.mjs`
+
+Five pages for free home games, with a number caller, a practice round and a printable ticket PDF (`src/assets/downloads/`). Set `published` to the day they go live. They must not link to platform listings or downloads; `npm run build` checks this.
 
 ## The platform register: `src/data/platforms.json`
 

@@ -7,7 +7,7 @@ const reg = JSON.parse(fs.readFileSync(new URL('../src/data/platforms.json', imp
 const PORT = 4987; const base = `http://localhost:${PORT}`
 const server = await serve('dist', PORT)
 const browser = await chromium.launch()
-const pages = ['/', '/how-to-play/', '/how-to-play/rummy/', '/how-to-play/slots/', '/how-to-play/spin/', '/how-to-play/arcade/', '/how-to-play/bingo/', '/how-to-play/mixed/', '/answers/', '/about/', '/missing-page/']
+const pages = ['/', '/how-to-play/', '/how-to-play/rummy/', '/how-to-play/slots/', '/how-to-play/spin/', '/how-to-play/arcade/', '/how-to-play/bingo/', '/how-to-play/mixed/', '/how-to-play/tambola/', '/how-to-play/tambola-tickets/', '/how-to-play/tambola-numbers/', '/how-to-play/tambola-games-for-kitty/', '/how-to-play/tambola-themes/', '/answers/', '/about/', '/missing-page/']
 const want = { 320: 142, 360: 156, 390: 171, 430: 191, 768: 340, 1024: 444, 1440: 564 }
 const tests = []
 const test = (name, opt, fn) => tests.push({ name, opt, fn })
@@ -47,7 +47,7 @@ test('one column below 310px', { viewport: { width: 300, height: 700 } }, async 
   eq(await p.evaluate(() => getComputedStyle(document.querySelector('#grid')).gridTemplateColumns.split(' ').length), 1, 'columns')
 })
 test('200% text zoom does not overflow', { viewport: { width: 390, height: 844 } }, async p => {
-  for (const path of ['/', '/how-to-play/rummy/', '/answers/']) {
+  for (const path of ['/', '/how-to-play/rummy/', '/how-to-play/tambola/', '/how-to-play/tambola-numbers/', '/answers/']) {
     await p.goto(base + path); await p.evaluate(() => { document.documentElement.style.setProperty('font-size', '200%') })
     yes(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path} overflows at 200%`)
   }
@@ -133,7 +133,24 @@ test('practice: first rummy move as planned', {}, async p => {
   await f.locator('[data-skip]').click(); yes(await p.evaluate(() => document.activeElement.id === 'q'), 'skip focuses search')
   await p.reload(); yes(!(await f.isVisible()), 'skip remembered')
 })
-for (const k of ['rummy', 'slots', 'spin', 'arcade', 'bingo', 'mixed']) test(`practice round: ${k}`, { viewport: { width: 360, height: 800 } }, async p => {
+test('number caller: 90 different numbers, refresh, two-press reset', { viewport: { width: 360, height: 800 } }, async p => {
+  await p.goto(base + '/how-to-play/tambola-numbers/')
+  const big = p.locator('[data-big]'); const draw = p.locator('[data-draw]'); const clear = p.locator('[data-clear]')
+  yes(await clear.isHidden(), 'no reset before the first call')
+  const got = []
+  for (let i = 0; i < 40; i++) { await draw.click(); got.push(+await big.textContent()) }
+  await p.reload(); eq(+await big.textContent(), got.at(-1), 'kept after a refresh'); eq(await p.locator('.board90 .hit').count(), 40, 'board after a refresh')
+  for (let i = 0; i < 50; i++) { await draw.click(); got.push(+await big.textContent()) }
+  eq([...got].sort((a, b) => a - b), Array.from({ length: 90 }, (_, i) => i + 1), 'every number once')
+  yes(await draw.isDisabled(), 'stops at 90'); eq(await p.textContent('[data-left]'), 'All 90 called', 'count')
+  await clear.click(); eq(await p.locator('.board90 .hit').count(), 90, 'one press keeps the game'); await clear.click()
+  eq(await p.locator('.board90 .hit').count(), 0, 'cleared'); eq(await big.textContent(), 'Ready', 'ready again')
+})
+test('ticket PDF downloads', {}, async p => {
+  await p.goto(base + '/how-to-play/tambola-tickets/')
+  const r = await p.request.get(base + await p.locator('.answer .btn.gold').getAttribute('href')); eq(r.status(), 200, 'PDF'); eq((await r.body()).subarray(0, 5).toString(), '%PDF-', 'PDF content')
+})
+for (const k of ['rummy', 'slots', 'spin', 'arcade', 'bingo', 'mixed', 'tambola']) test(`practice round: ${k}`, { viewport: { width: 360, height: 800 } }, async p => {
   await p.goto(`${base}/how-to-play/${k}/`); const f = p.locator('[data-practice]'); const s = f.locator('.step.on')
   const h = (await f.boundingBox()).height
   for (let turn = 0; turn < 2; turn++) {

@@ -254,7 +254,7 @@ progress::-moz-progress-bar{background:var(--willow)}
   html:not(.ready) .card[data-late]:not(:target){display:none}
   html:not(.ready) .more{display:flex!important}
 }
-@media (scripting:none){.search,.chips,.sort,.plates,.card .save,.skip,.options,.say:empty,#count{display:none!important}.steps{display:block}.step{visibility:visible;margin-bottom:2rem}.after,.prog{display:none}}
+@media (scripting:none){.call,.call-btns,.caller .left,.board90{display:none!important}.search,.chips,.sort,.plates,.card .save,.skip,.options,.say:empty,#count{display:none!important}.steps{display:block}.step{visibility:visible;margin-bottom:2rem}.after,.prog{display:none}}
 
 /* ---------- lower home ---------- */
 .start{padding-block:3.5rem 1rem}
@@ -343,6 +343,29 @@ progress::-moz-progress-bar{background:var(--willow)}
 .row{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
 .row .btn{width:auto;padding-inline:1.25rem}
 
+/* ---------- tambola at home ---------- */
+.ticket .hit{background:var(--grass);color:#fff;box-shadow:inset 0 0 0 3px var(--willow)}
+.board .ticket{width:100%;margin-top:0}
+.board .ticket>*{min-height:38px}
+.answer .row{margin:1.1rem 0 .9rem}
+.onward h2{font-size:1.375rem;margin-top:.5rem}
+.prose .calls{display:grid;gap:0 1.5rem;margin-top:.6rem}
+.calls div{display:grid;grid-template-columns:2.4rem 1fr;align-items:baseline;padding:.4rem 0;border-bottom:1px solid var(--rule)}
+.calls dt{font:700 1.375rem/1 var(--display);color:var(--cherry)}
+.caller .left{font-size:.9375rem;color:var(--soft);padding-top:.3rem}
+.call{text-align:center;padding:.5rem 0 .75rem;min-height:9.5rem;display:grid;align-content:center;gap:.35rem}
+.call .big{font:700 5.5rem/1 var(--display);color:var(--willow)}
+.call .nick{font-size:1.125rem;font-weight:600}
+.call-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1rem;min-height:48px}
+.call-btns .next{min-height:48px;font-size:1.0625rem;cursor:pointer}
+.call-btns .again{cursor:pointer;color:inherit}
+.call-btns .next:disabled{opacity:.5;cursor:default}
+.caller .last{text-align:center;font-size:.9375rem;color:var(--soft);margin-top:.5rem}
+.board90{list-style:none;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:1rem}
+.board90 li{display:grid;place-items:center;min-height:28px;border-radius:3px;background:var(--board-2);color:var(--soft);font:700 1rem/1 var(--display)}
+.board90 .hit{background:#fff;color:var(--paper-ink)}
+.board90 .now{background:var(--willow);color:var(--paper-ink);outline:2px solid #fff}
+
 /* ---------- dialogs ---------- */
 dialog{border:0;border-radius:12px;background:var(--cream);color:var(--text);padding:1.25rem;width:min(32rem,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;color-scheme:light}
 dialog::backdrop{background:rgb(4 18 11/.78)}
@@ -370,7 +393,7 @@ dialog .host.big{font:700 clamp(1.25rem,5.5vw,1.625rem)/1.2 var(--body);margin-t
 @media (min-width:350px){.wrap,.directory{--gutter:16px;--gap:16px}.card{padding:12px}.card .logo{width:60px;height:60px}}
 @media (min-width:385px){.card .logo{width:64px;height:64px}.brand{font-size:1.4375rem}}
 @media (min-width:425px){.card .logo{width:68px;height:68px}}
-@media (min-width:560px){.say{min-height:3.2em}.prose .on-page ul{grid-template-columns:1fr 1fr;column-gap:1.5rem}.compare{grid-template-columns:1fr 1fr}.facts{grid-template-columns:repeat(3,1fr)}.data th,.data td{padding:.65rem .85rem}}
+@media (min-width:560px){.prose .calls{grid-template-columns:1fr 1fr}.say{min-height:3.2em}.prose .on-page ul{grid-template-columns:1fr 1fr;column-gap:1.5rem}.compare{grid-template-columns:1fr 1fr}.facts{grid-template-columns:repeat(3,1fr)}.data th,.data td{padding:.65rem .85rem}}
 @media (min-width:680px){
   .wrap,.directory{--gutter:24px;--gap:40px}
   .scorebox{padding:1.4rem 1.5rem .75rem}
@@ -415,6 +438,7 @@ dialog .host.big{font:700 clamp(1.25rem,5.5vw,1.625rem)/1.2 var(--body);margin-t
   .still{width:360px;margin:1rem 0 1rem 4rem}
   article.page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem);column-gap:4.5rem;align-items:start}
   article.page>*{grid-column:1}
+  article.page.solo{grid-template-columns:minmax(0,1fr)}
   article.page>.practice-in{grid-column:2;grid-row:1/span 5;position:sticky;top:6rem;margin-top:1rem}
 }
 @media (min-width:980px){

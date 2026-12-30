@@ -140,6 +140,58 @@ window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
     })
   }
 
+  /* ---------- tambola number caller ---------- */
+  const callerBox = $('[data-caller]')
+  if (callerBox) {
+    const cells = $$('.board90 li', callerBox)
+    const big = $('[data-big]', callerBox)
+    const nick = $('[data-nick]', callerBox)
+    const drawBtn = $('[data-draw]', callerBox)
+    const clearBtn = $('[data-clear]', callerBox)
+    let sure = 0
+    let drawn = []
+    try { drawn = JSON.parse(session.get('ybp:caller') || '[]') } catch { drawn = [] }
+    // Only a list of different whole numbers from 1 to 90 is accepted.
+    if (!Array.isArray(drawn) || new Set(drawn).size !== drawn.length || drawn.some(n => !Number.isInteger(n) || n < 1 || n > 90)) drawn = []
+    // Every number still left has the same chance: values that would favour some numbers are thrown away.
+    const pick = n => {
+      const box = new Uint32Array(1)
+      const top = 4294967296 - 4294967296 % n
+      do crypto.getRandomValues(box); while (box[0] >= top)
+      return box[0] % n
+    }
+    const settle = () => { clearTimeout(sure); sure = 0; clearBtn.textContent = 'Start again' }
+    const paintCall = () => {
+      const now = drawn.at(-1)
+      cells.forEach((c, i) => { c.className = i + 1 === now ? 'hit now' : drawn.includes(i + 1) ? 'hit' : '' })
+      big.textContent = now ?? 'Ready'
+      nick.textContent = now ? cells[now - 1].dataset.say : 'Press Next number to start'
+      const left = 90 - drawn.length
+      $('[data-left]', callerBox).textContent = left ? `${left} number${left === 1 ? '' : 's'} left` : 'All 90 called'
+      const last = $('[data-last]', callerBox)
+      const before = drawn.slice(-6, -1).reverse()
+      last.hidden = !before.length
+      last.textContent = `Before that: ${before.join(', ')}`
+      drawBtn.disabled = !left
+      clearBtn.hidden = !drawn.length
+    }
+    drawBtn.addEventListener('click', () => {
+      settle()
+      const left = cells.map((_, i) => i + 1).filter(n => !drawn.includes(n))
+      if (!left.length) return
+      drawn.push(left[pick(left.length)])
+      session.set('ybp:caller', JSON.stringify(drawn))
+      paintCall()
+      track('caller_draw', { count: drawn.length })
+    })
+    // Two presses, so a slip of the thumb does not end a game.
+    clearBtn.addEventListener('click', () => {
+      if (!sure) { clearBtn.textContent = 'Press again to clear'; sure = setTimeout(settle, 4000); return }
+      settle(); drawn = []; session.set('ybp:caller', '[]'); paintCall(); drawBtn.focus()
+    })
+    paintCall()
+  }
+
   const grid = $('#grid')
   if (!grid) return
 

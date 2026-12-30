@@ -6,7 +6,8 @@ import sharp from 'sharp'
 import { prepareLogos } from '../import-logos.mjs'
 import { guides } from './content/guides.mjs'
 import { answers } from './content/answers.mjs'
-import { esc, icon, sprite, mark, practice, figures, glyph, gameBall, ball, bat, stumps, plates } from './ui.mjs'
+import { tambola, calls, published } from './content/tambola.mjs'
+import { esc, icon, sprite, mark, practice, figures, glyph, gameBall, caller, ball, bat, stumps, plates } from './ui.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const preview = process.argv.includes('--preview')
@@ -15,7 +16,9 @@ const site = JSON.parse(await fs.readFile(path.join(root, 'src/data/site.json'),
 const platforms = JSON.parse(await fs.readFile(path.join(root, 'src/data/platforms.json'), 'utf8')).sort((a, b) => a.order - b.order)
 const url = p => site.origin + p
 const N = platforms.length
-const updatedText = new Date(site.contentUpdated + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const longDate = day => new Date(day + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+// A page can carry its own date, so one new guide does not make every page look changed.
+const updatedOn = r => r.updated || site.contentUpdated
 
 /* ---------- register rules ---------- */
 const host = p => new URL(p.referralUrl).hostname
@@ -40,6 +43,7 @@ await fs.copyFile(mod('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-nor
 await fs.copyFile(mod('@fontsource/saira-condensed/LICENSE'), path.join(out, 'assets/fonts/LICENSE-saira-condensed.txt'))
 await fs.copyFile(mod('@fontsource-variable/dm-sans/LICENSE'), path.join(out, 'assets/fonts/LICENSE-dm-sans.txt'))
 await fs.cp(path.join(root, 'src/assets/share'), path.join(out, 'assets/share'), { recursive: true })
+await fs.cp(path.join(root, 'src/assets/downloads'), path.join(out, 'assets/downloads'), { recursive: true })
 // Artwork: full-size originals live in src/assets/images; the site serves small WebP copies.
 await fs.mkdir(path.join(out, 'assets/images'), { recursive: true })
 const art = async (name, widths, prep = x => x) => {
@@ -80,9 +84,9 @@ if (gtm && !/^GTM-[A-Z0-9]+$/.test(gtm)) throw new Error('site.json: gtmId shoul
 
 /* ---------- routes ---------- */
 const home = { key: 'home', path: '/', title: `${site.name} | Game Guides & Platform Downloads`, description: `Browse ${N} gaming platforms on ${site.name}. Try a practice move, learn how a game works and review the provider’s link before downloading.`, shareAlt: 'A cricket bat and ball above the Yono Bhai Play wordmark.' }
-const hub = { key: 'guides', path: '/how-to-play/', name: 'How to play', title: `How to Play | Six Game Guides from ${site.name}`, description: 'Choose a guide to rummy, slots, spin games, bingo, arcade games or multi-game platforms. Learn what ends a round and try an example.', shareAlt: 'Six cricket balls, each with a game symbol, around the Yono Bhai logo.' }
+const hub = { key: 'guides', updated: published, path: '/how-to-play/', name: 'How to play', title: `How to Play | Six Game Guides from ${site.name}`, description: 'Choose a guide to rummy, slots, spin games, bingo, arcade games or multi-game platforms. Learn what ends a round and try an example.', shareAlt: 'Six cricket balls, each with a game symbol, around the Yono Bhai logo.' }
 const ans = { key: 'answers', path: '/answers/', name: 'Answers', title: `Download & Referral Questions | ${site.name}`, description: 'Find out where Download takes you, why two names may share a destination, how referrals work and where your bookmarks are saved.', shareAlt: 'A sample external destination preview with a domain and Cancel button.' }
-const about = { key: 'about', path: '/about/', name: 'About', title: `About, Referrals & Privacy | ${site.name}`, description: `Learn how ${site.name} selects listings, explains common rules, handles bookmarks and may earn commissions from referral links.`, shareAlt: 'The Yono Bhai logo on a green cricket field.' }
+const about = { key: 'about', updated: published, path: '/about/', name: 'About', title: `About, Referrals & Privacy | ${site.name}`, description: `Learn how ${site.name} selects listings, explains common rules, handles bookmarks and may earn commissions from referral links.`, shareAlt: 'The Yono Bhai logo on a green cricket field.' }
 
 /* ---------- schema ---------- */
 const siteNode = { '@type': 'WebSite', '@id': url('/#website'), name: site.name, url: url('/'), inLanguage: site.lang }
@@ -115,7 +119,7 @@ function layout (r, { main, schema, article = false, dialogs = '' }) {
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${e(r.shareAlt)}">${article ? `\n<meta property="article:modified_time" content="${site.contentUpdated}">` : ''}
+<meta property="og:image:alt" content="${e(r.shareAlt)}">${article ? `\n<meta property="article:modified_time" content="${updatedOn(r)}">` : ''}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${e(r.title)}">
 <meta name="twitter:description" content="${e(r.description)}">
@@ -158,7 +162,7 @@ ${main}
 <footer class="foot"><div class="wrap">
 <div class="foot-lead"><p class="brand">${mark()}<span>Yono Bhai Play</span></p>
 <p>An independent directory of gaming platforms with free, plain guides to how the games work.</p></div>
-<nav aria-label="Guides"><h2>Guides</h2>${guides.map(g => `<a href="${g.path}">${g.name}</a>`).join('')}</nav>
+<nav aria-label="Guides"><h2>Guides</h2>${[...guides, tambola[0]].map(g => `<a href="${g.path}">${g.name}</a>`).join('')}</nav>
 <nav aria-label="Site"><h2>Site</h2><a href="/#platforms">Platforms</a><a href="/how-to-play/">How to play</a><a href="/answers/">Answers</a><a href="/about/">About</a><a href="/about/#privacy">Privacy</a></nav>
 <div class="foot-care"><h2>Adults 18+ only</h2>
 <p>Real-money games carry a risk of loss. Never stake money you need. <a href="/about/#responsible-play">Get help with gambling</a>.</p>
@@ -280,7 +284,7 @@ const pages = [[home, layout(home, {
 
 /* ---------- guide hub ---------- */
 // Direct links to the sections people look for most.
-const deep = {'rummy': [['indian-rummy', 'What makes a sequence pure?'], ['points', 'How are rummy points counted?'], ['declare', 'When can you declare?']], 'slots': [['paytable', 'How do you read a paytable?'], ['rtp', 'What does RTP mean?']], 'spin': [['probability', 'What is the chance of each segment?'], ['streaks', 'Do streaks mean anything?']], 'arcade': [['controls', 'Which touch control does what?'], ['combos', 'Is a combo worth protecting?']], 'bingo': [['ticket', 'How do you read a tambola ticket?'], ['patterns', 'Which tambola patterns can win?']], 'mixed': [['check-app', 'How do you check an app before installing it?'], ['cost', 'What does a round really cost?']]}
+const deep = {'rummy': [['indian-rummy', 'What makes a sequence pure?'], ['points', 'How are rummy points counted?'], ['declare', 'When can you declare?']], 'slots': [['paytable', 'How do you read a paytable?'], ['rtp', 'What does RTP mean?']], 'spin': [['probability', 'What is the chance of each segment?'], ['streaks', 'Do streaks mean anything?']], 'arcade': [['controls', 'Which touch control does what?'], ['combos', 'Is a combo worth protecting?']], 'bingo': [['which', 'Bingo or tambola: what is the difference?'], ['chances', 'What are your chances?']], 'mixed': [['check-app', 'How do you check an app before installing it?'], ['cost', 'What does a round really cost?']]}
 {
   const trail = [trailHome, hub]
   pages.push([hub, layout(hub, {
@@ -289,12 +293,15 @@ const deep = {'rummy': [['indian-rummy', 'What makes a sequence pure?'], ['point
 <div class="answer"><h2>How do I start?</h2><p>Choose a game type and try its sample move. Read the rules for that version, then check the provider’s device and eligibility requirements if you want to continue.</p></div>
 <ul class="formats">${guides.map(g => `<li><div class="fmt-head">${gameBall(g.key)}<div><h2><a href="${g.path}">${g.name}</a></h2>${done(g.key)}</div></div>
 <dl><div><dt>Goal</dt><dd>${g.goal}</dd></div><div><dt>One turn</dt><dd>${g.turn}</dd></div><div><dt>It ends when</dt><dd>${g.end}</dd></div><div class="ex"><dt>For example</dt><dd>${g.example}</dd></div></dl><ul class="deep">${deep[g.key].map(([id, t]) => `<li><a href="${g.path}#${id}">${t}</a></li>`).join('')}</ul></li>`).join('')}</ul>
+<section class="prose" id="tambola"><h2>Tambola at home</h2>
+<p>Free family and party games, with nothing to install.</p>
+<ul>${tambola.map(g => `<li><a href="${g.path}">${g.name}</a>: ${g.blurb}${g.practice ? done(g.key) : ''}</li>`).join('')}</ul></section>
 <section class="prose"><h2>Which guide should I read first?</h2>
 <p>Read the guide for the game you already have in mind. If a platform offers several kinds of game, start with the <a href="/how-to-play/mixed/">multi-game guide</a>, which explains how to find the rules and the cost of a turn.</p>
 <p>These guides cover general rules. An app can change the hand size, the scoring or the winning pattern, so its own rules page has the final word. When you are ready, <a href="/#platforms">browse the ${N} platforms</a>.</p></section></div>`,
     schema: graph([
       pageNode(hub, 'CollectionPage', { mainEntity: { '@id': url(hub.path + '#guides') }, breadcrumb: { '@id': url(hub.path + '#breadcrumb') } }),
-      list(url(hub.path + '#guides'), 'Game guides', guides.map(g => ({ name: g.h1, url: url(g.path) }))),
+      list(url(hub.path + '#guides'), 'Game guides', [...guides, ...tambola].map(g => ({ name: g.h1, url: url(g.path) }))),
       crumbNode(hub, trail)])
   })])
 }
@@ -325,12 +332,44 @@ ${body}
 <section class="source" id="sources"><h2>Scope and sources</h2>
 <p>This page explains general rules with examples written for this site. It is not a walkthrough of any listed app, and no app was tested for it. We checked the general rules against the pages below. The examples and the arithmetic are our own.</p>
 ${`<ul>${g.sources.map(([t, u]) => `<li><a href="${esc(u)}" rel="noopener">${t}</a></li>`).join('')}</ul>`}
-<p class="small">${site.publisher ? `Published by <a href="/about/">${esc(site.publisher.name)}</a>. ` : ''}Text last updated <time datetime="${site.contentUpdated}">${updatedText}</time>.</p></section>
+<p class="small">${site.publisher ? `Published by <a href="/about/">${esc(site.publisher.name)}</a>. ` : ''}Text last updated <time datetime="${updatedOn(g)}">${longDate(updatedOn(g))}</time>.</p></section>
 <nav class="onward" aria-label="Continue"><p>${dirText}</p><p><a href="${rel.path}">Next guide: ${rel.h1}</a></p><p><a href="/answers/#who-can-use">Check who can use these platforms</a></p></nav>
 </div></article>`,
     schema: graph([
       pageNode(g, 'WebPage', { breadcrumb: { '@id': url(g.path + '#breadcrumb') }, mainEntity: { '@id': url(g.path + '#article') } }),
-      { '@type': 'Article', '@id': url(g.path + '#article'), mainEntityOfPage: { '@id': url(g.path + '#webpage') }, headline: g.h1, description: g.description, inLanguage: site.lang, image: [url(`/assets/share/${g.key}.jpg`)], isAccessibleForFree: true, citation: g.sources.map(([name, u]) => ({ '@type': 'WebPage', name, url: u })), dateModified: site.contentUpdated, about: { '@type': 'Thing', ...g.topic }, ...(publisher ? { publisher: { '@id': publisher['@id'] } } : {}) },
+      { '@type': 'Article', '@id': url(g.path + '#article'), mainEntityOfPage: { '@id': url(g.path + '#webpage') }, headline: g.h1, description: g.description, inLanguage: site.lang, image: [url(`/assets/share/${g.key}.jpg`)], isAccessibleForFree: true, citation: g.sources.map(([name, u]) => ({ '@type': 'WebPage', name, url: u })), dateModified: updatedOn(g), about: { '@type': 'Thing', ...g.topic }, ...(publisher ? { publisher: { '@id': publisher['@id'] } } : {}) },
+      crumbNode(g, trail)])
+  })])
+}
+
+/* ---------- tambola at home ---------- */
+for (const g of tambola) {
+  g.updated ??= published
+  const trail = [trailHome, hub, g]
+  const more = tambola.filter(o => o !== g)
+  const body = g.sections.map(s => `<section id="${s.id}"><h2>${s.h}</h2>${Object.entries(figures).reduce((h, [k, v]) => h.replace(k, v), s.html)}</section>`).join('\n')
+  const side = g.practice ? practice(g.key, { heading: 'Play a practice round', href: more[0].path, cta: `Next: ${more[0].name}` }) : g.caller ? caller(calls) : ''
+  const credit = publisher ? { author: { '@id': publisher['@id'] }, publisher: { '@id': publisher['@id'] } } : {}
+  pages.push([g, layout(g, {
+    article: true,
+    main: `<article class="wrap page${side ? '' : ' solo'}">${breadcrumb(trail)}
+<header class="art-head"><h1>${g.h1}</h1></header>
+<div class="answer"><h2>${g.questionHeading}</h2><p>${g.answer}</p>${g.lead || ''}</div>
+${side ? `<div class="practice-in">${side}</div>` : ''}
+<div class="prose">
+${g.facts ? `<dl class="facts">${g.facts.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>` : ''}
+<nav class="on-page" aria-labelledby="toc-h"><h2 id="toc-h">On this page</h2><ul>${g.sections.map(s => `<li><a href="#${s.id}">${s.h}</a></li>`).join('')}</ul></nav>
+${body}
+<section class="source" id="sources"><h2>Scope and sources</h2>
+<p>${g.scope}</p>
+<ul>${g.sources.map(([t, u]) => `<li><a href="${esc(u)}" rel="noopener">${t}</a></li>`).join('')}</ul>
+<p class="small">${site.publisher ? `Published by <a href="/about/">${esc(site.publisher.name)}</a>. ` : ''}Text last updated <time datetime="${g.updated}">${longDate(g.updated)}</time>.</p></section>
+<nav class="onward" aria-labelledby="more-h"><h2 id="more-h">More tambola guides</h2>${more.map(o => `<p><a href="${o.path}">${o.name}</a></p>`).join('')}</nav>
+</div></article>`,
+    schema: graph([
+      pageNode(g, 'WebPage', { breadcrumb: { '@id': url(g.path + '#breadcrumb') }, mainEntity: { '@id': url(g.path + '#article') } }),
+      { '@type': 'Article', '@id': url(g.path + '#article'), mainEntityOfPage: { '@id': url(g.path + '#webpage') }, headline: g.h1, description: g.description, inLanguage: site.lang, image: [url(`/assets/share/${g.key}.jpg`)], isAccessibleForFree: true, datePublished: published, dateModified: g.updated, ...credit, about: { '@type': 'Thing', name: 'Tambola', alternateName: ['Housie', '90-ball bingo'], sameAs: 'https://en.wikipedia.org/wiki/Bingo_(British_version)' }, citation: g.sources.map(([name, u]) => ({ '@type': 'WebPage', name, url: u })) },
+      ...(g.list ? [list(url(g.path + '#list'), g.h1, g.list.map(x => ({ name: x.name, url: url(`${g.path}#${x.id}`) })))] : []),
       crumbNode(g, trail)])
   })])
 }
@@ -376,7 +415,7 @@ ${site.publisher ? `<p>${site.publisher.name === site.name ? `${esc(site.name)} 
 <p>Download links are referral links. If you sign up with a provider after using one, we may earn a commission. The link shows its destination before it opens, so you can cancel or copy it first.</p>
 <p>The guides and practice rounds are separate from these links. Nothing you do in a practice round opens a provider’s site or earns us money.</p></section>
 <section id="privacy"><h2>What does this site store?</h2>
-<p>Your saved platforms are kept in this browser’s local storage under <code>ybp:saved</code>, and the practice rounds you have finished under <code>ybp:rounds</code>. Whether you skipped the practice round and where you were in the list are kept for the current session only.</p>
+<p>Your saved platforms are kept in this browser’s local storage under <code>ybp:saved</code>, and the practice rounds you have finished under <code>ybp:rounds</code>. Whether you skipped the practice round and where you were in the list are kept for the current session only. The <a href="/how-to-play/tambola-numbers/">tambola number caller</a> also keeps the numbers drawn for the current session, so a refresh does not end your game.</p>
 ${site.gtmId ? `<p>We use Google Analytics, loaded through Google Tag Manager, to see how the site is used. It sets cookies and sends Google details such as the pages you open, the links you follow, your browser and device type, and your approximate location. Words you type in the platform search become part of the page address, so Google can receive those too. Google explains <a href="https://policies.google.com/technologies/partner-sites">how it uses this information</a> and offers a <a href="https://tools.google.com/dlpage/gaoptout">browser add-on to opt out</a>. Blocking cookies does not stop any part of this site from working.</p>` : '<p>There are no analytics scripts or advertising cookies. Searches run on your device and are never sent to a third party.</p>'}
 <p>There are no accounts. The web host may keep standard access logs, which can include your IP address and the page you asked for.</p>
 <p>To remove everything, clear this site’s data in your browser settings.</p></section>
@@ -393,9 +432,9 @@ ${site.contactEmail ? `<p>Email <a href="mailto:${esc(site.contactEmail)}">${esc
 <li><a href="https://www.gamblersanonymous.org/ga/" rel="noopener">Gamblers Anonymous</a> lists peer-support meetings.</li>
 <li>In India, <a href="tel:14416">Tele MANAS on 14416</a> is the government’s free mental health helpline, open 24 hours a day.</li></ul>
 <p>Online money games are prohibited in India. <a href="/answers/#india-law">Read what the law covers</a>.</p></section>
-<p class="small">Text last updated <time datetime="${site.contentUpdated}">${updatedText}</time>.</p>
+<p class="small">Text last updated <time datetime="${updatedOn(about)}">${longDate(updatedOn(about))}</time>.</p>
 </div></div>`,
-    schema: graph([pageNode(about, 'AboutPage', { breadcrumb: { '@id': url(about.path + '#breadcrumb') }, dateModified: site.contentUpdated }), crumbNode(about, trail)])
+    schema: graph([pageNode(about, 'AboutPage', { breadcrumb: { '@id': url(about.path + '#breadcrumb') }, dateModified: updatedOn(about) }), crumbNode(about, trail)])
   })])
 }
 
@@ -407,7 +446,7 @@ for (const [r, html] of pages) {
 }
 const nf = { key: '404', path: '/404.html', title: `Page not found | ${site.name}`, description: 'This page does not exist.', noindex: true }
 await fs.writeFile(path.join(out, '404.html'), layout(nf, { main: `<div class="wrap page lost">${ball('six')}<h1>That one’s gone over the boundary.</h1><p class="lede">The page you asked for does not exist. It may have moved, or the address may have a typing mistake.</p><p class="row"><a class="btn gold" href="/#platforms">Browse platforms</a><a class="btn line" href="/how-to-play/">Learn a game</a></p></div>` }))
-await fs.writeFile(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([r]) => `  <url><loc>${url(r.path)}</loc><lastmod>${site.contentUpdated}</lastmod></url>`).join('\n')}\n</urlset>\n`)
+await fs.writeFile(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([r]) => `  <url><loc>${url(r.path)}</loc><lastmod>${updatedOn(r)}</lastmod></url>`).join('\n')}\n</urlset>\n`)
 // IndexNow checks that this file is on the site before it accepts addresses.
 if (!preview && site.indexNowKey) await fs.writeFile(path.join(out, `${site.indexNowKey}.txt`), site.indexNowKey)
 await fs.writeFile(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${url('/sitemap.xml')}\n`)
