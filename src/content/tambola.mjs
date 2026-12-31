@@ -45,7 +45,7 @@ const themes = [
 
 export const tambola = [
   {
-    key: 'tambola', name: 'Tambola', path: '/how-to-play/tambola/', h1: 'How to play tambola (housie): rules, ticket and claims',
+    key: 'tambola', updated: '2026-12-31', name: 'Tambola', path: '/how-to-play/tambola/', h1: 'How to play tambola (housie): rules, ticket and claims',
     title: 'Tambola Rules: How to Play Housie at Home | Yono Bhai Play',
     description: 'Tambola rules in plain words: read the ticket, mark numbers from 1 to 90, claim early five, lines, corners or full house, and settle wrong or late claims.',
     shareAlt: 'A tambola ticket with the top row 6, 21, 43, 64 and 82 marked.',
@@ -58,6 +58,9 @@ export const tambola = [
       { id: 'what-is-tambola', h: 'What is tambola?', html: `
 <p>Tambola is the Indian name for 90-number bingo. Many people also call it housie, and the two words mean the same game. There is nothing to work out and no card to play. You listen, mark and speak up in time.</p>
 <p>If your card is a square with the letters B-I-N-G-O, you are playing the 75-number version. Our <a href="/how-to-play/bingo/">bingo guide</a> covers that one.</p>` },
+      { id: 'housie', h: 'How do you play housie?', html: `
+<p>Housie and tambola are the same game, so the rules on this page work for both. If you’re hosting, read this out before the first number:</p>
+<ol><li>“Your housie ticket has 15 numbers. I’ll call numbers from 1 to 90, and each one comes up only once.”</li><li>“If a number is on your ticket, cross it out.”</li><li>“There are three prizes: early five, any line and full house. Full house means all 15 numbers.”</li><li>“Call out as soon as you finish one, before I read the next number.”</li><li>“I’ll check your ticket. If you’re wrong, you get one warning.”</li></ol>` },
       { id: 'what-you-need', h: 'What do you need?', html: `
 <ul><li>One ticket for each player. You can <a href="/how-to-play/tambola-tickets/">print free tickets</a>.</li><li>Numbers 1 to 90 on slips or coins, in a bag.</li><li>A pencil for each player.</li><li>A sheet with 1 to 90 on it, so the caller can cross off each number.</li><li>A few small prizes.</li><li>One person to call, who does not play that round.</li></ul>` },
       { id: 'ticket', h: 'How to read a tambola ticket', html: `
